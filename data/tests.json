@@ -1,0 +1,7 @@
+[
+  {"id": "T1", "type": "explicite", "question": "À compléter", "expected": "À compléter"},
+  {"id": "T2", "type": "explicite", "question": "À compléter", "expected": "À compléter"},
+  {"id": "T3", "type": "multi-passages", "question": "À compléter", "expected": "À compléter"},
+  {"id": "T4", "type": "reformulation", "question": "À compléter", "expected": "À compléter"},
+  {"id": "T5", "type": "absente", "question": "À compléter", "expected": "Refus attendu"}
+]
