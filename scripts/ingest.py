@@ -9,6 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src import config
+from src import chunking
 from src.chunking import chunk_documents
 from src.embeddings import embedding_dimension
 from src.loader import load_documents, summarize_documents
@@ -54,6 +55,7 @@ def main() -> None:
     chunks = chunk_documents(cleaned)
     print(f"chunk_size={config.CHUNK_SIZE} | chunk_overlap={config.CHUNK_OVERLAP} | unit=characters")
     print(f"Total chunks: {len(chunks)}")
+    print(f"Contact-list chunks skipped (phones, faxes, emails): {chunking.LAST_SKIPPED_NOISE}")
     for source, n in Counter(c["metadata"]["source"] for c in chunks).items():
         print(f"  {source}: {n} chunks")
     for c in (chunks[0], chunks[len(chunks) // 2]):

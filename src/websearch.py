@@ -8,8 +8,11 @@ def web_search(query: str, max_results: int = WEB_MAX_RESULTS) -> list[dict]:
         from ddgs import DDGS
 
         raw = DDGS(timeout=10).text(query, max_results=max_results)
-    except Exception:
+    except Exception as error:
+        print(f"[web_search] failed for {query!r}: {error}")  # shown in the terminal, not in the app
         return []
+    if not raw:
+        print(f"[web_search] no results for {query!r}")
     results = []
     for r in raw or []:
         url = r.get("href") or r.get("url") or ""

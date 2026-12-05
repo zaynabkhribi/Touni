@@ -25,7 +25,7 @@ MIN_CHUNK_CHARS = 60
 # Retrieval
 TOP_K = 4
 # Minimum cosine similarity of the best chunk. Calibrate it with scripts/calibrate.py.
-MIN_SCORE = 0.848
+MIN_SCORE = 0.845
 
 # Generation (Groq). The key is read from the .env file, never written in the code.
 GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
@@ -49,3 +49,4 @@ SOURCE_URLS = {
 }
 ENABLE_WEB_FALLBACK = True
 WEB_MAX_RESULTS = 5
+PLACE_FILTER = True

@@ -1,10 +1,10 @@
 """Step 8b: the full question -> answer flow, with the missing-answer handling and the web fallback."""
 import re
 
-from src.config import ENABLE_WEB_FALLBACK, MIN_SCORE, NO_INFO_MARKER, NO_INFO_MESSAGE, TOP_K
+from src.config import ENABLE_WEB_FALLBACK, MIN_SCORE, NO_INFO_MARKER, NO_INFO_MESSAGE, PLACE_FILTER, TOP_K
 from src.generator import generate_answer
 from src.prompting import build_classify_prompt, build_prompt, build_web_prompt, web_notice
-from src.retriever import retrieve
+from src.retriever import find_places, retrieve, retrieve_for_places
 from src.websearch import web_search
 
 
@@ -51,7 +51,7 @@ def _cited(text: str, count: int) -> list[int]:
 
 
 def _result(question, search_query, answer, refused, reason, top_score, chunks, sources,
-            from_web=False, notice="", web_results=None):
+            from_web=False, notice="", web_results=None, place_filter=None):
     return {
         "search_query": search_query,
         "question": question,
@@ -64,6 +64,7 @@ def _result(question, search_query, answer, refused, reason, top_score, chunks, 
         "from_web": from_web,
         "web_notice": notice,
         "web_results": web_results or [],
+        "place_filter": place_filter,
     }
 
 
@@ -77,24 +78,28 @@ def answer_question(question: str, k: int = TOP_K, min_score: float = MIN_SCORE,
     """Return {search_query, question, answer, refused, reason, top_score, chunks, sources,
     from_web, web_notice, web_results}."""
     search_query = rewrite_query(question)
-    chunks = retrieve(search_query, k)
-    top_score = chunks[0]["score"] if chunks else 0.0
 
-    # Step A: try to answer from the corpus.
+    # Step A: try to answer from the corpus. If the question names places that have their own documents,
+    # search those documents first (each place separately), then all documents.
+    groups = find_places(f"{search_query} {question}") if PLACE_FILTER else []
     reason = None
-    if not chunks or top_score < min_score:
-        reason = "low_similarity"  # the best chunk is not similar enough, so the answer LLM is not called
-    else:
+    for plan in ([groups, None] if groups else [None]):
+        chunks = retrieve_for_places(search_query, k, plan) if plan else retrieve(search_query, k)
+        top_score = max((c["score"] for c in chunks), default=0.0)
+        if not chunks or top_score < min_score:
+            reason = "low_similarity"  # the best chunk is not similar enough, so the answer LLM is not called
+            continue
         raw_answer = generate_answer(build_prompt(question, chunks))
         if NO_INFO_MARKER in raw_answer:
             reason = "llm_no_info"  # the LLM says the passages do not contain the answer
-    if reason is None:
+            continue
         sources = [
             {"ref": n, "source": chunks[n - 1]["source"], "page": chunks[n - 1]["page"],
              "score": chunks[n - 1]["score"]}
             for n in _cited(raw_answer, len(chunks))
         ]
-        return _result(question, search_query, raw_answer, False, None, top_score, chunks, sources)
+        return _result(question, search_query, raw_answer, False, None, top_score, chunks, sources,
+                       place_filter=[src for group in plan for src in group] if plan else None)
 
     # Step B: the corpus cannot answer. Without the web fallback, say so.
     if not allow_web:
@@ -106,6 +111,9 @@ def answer_question(question: str, k: int = TOP_K, min_score: float = MIN_SCORE,
 
     # Step D: a question about Tunisia that the documents do not cover: search the web and say so.
     results = web_search(web_query(question, search_query))
+    if not results:  # the rewritten query may be too long or odd: retry with the user's own words
+        plain = question if "tunis" in question.lower() else f"{question} Tunisia"
+        results = web_search(plain)
     if not results:
         return _refusal(question, chunks, top_score, "web_failed", search_query)
     raw_answer = generate_answer(build_web_prompt(question, results))

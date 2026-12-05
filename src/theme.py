@@ -87,7 +87,10 @@ html, body, .stApp, .stApp * { font-family: 'Cairo', system-ui, -apple-system, '
 .stApp [data-testid="stIconMaterial"], .stApp .material-icons { font-family: 'Material Symbols Rounded', 'Material Icons' !important; }
 
 /* Streamlit chrome */
-#MainMenu, footer, [data-testid="stToolbar"], [data-testid="stDecoration"] { display: none !important; }
+#MainMenu, footer, [data-testid="stDecoration"], [data-testid="stToolbarActions"], [data-testid="stMainMenu"],
+[data-testid="stAppDeployButton"], .stDeployButton { display: none !important; }
+/* The button that reopens a collapsed sidebar lives inside stToolbar, so the toolbar itself must stay. */
+[data-testid="stExpandSidebarButton"] { color: var(--blue-deep); }
 [data-testid="stHeader"] { background: transparent; }
 .block-container { max-width: 860px; padding-top: 1.2rem; padding-bottom: 6rem; }
 

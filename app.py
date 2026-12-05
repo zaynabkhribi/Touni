@@ -62,6 +62,8 @@ def render_result(result: dict, show_chunks: bool) -> None:
     if show_chunks:
         with st.expander("Chunks récupérés (diagnostic)", expanded=False):
             st.caption(f"Requête utilisée pour la recherche : {result.get('search_query', '')}")
+            if result.get("place_filter"):
+                st.caption("Recherche limitée au document : " + ", ".join(result["place_filter"]))
             for i, c in enumerate(result["chunks"], start=1):
                 st.markdown(f"**[{i}]** {c['source']}, page {c['page']}, langue {c['language']}, score {c['score']:.3f}")
                 st.text(c["text"])
