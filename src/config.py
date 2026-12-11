@@ -47,6 +47,4 @@ SOURCE_URLS = {
     "gastronomie_tunisienne_fr.pdf": "https://www.discovertunisia.com/sites/default/files/gastronomie_tunisie.pdf",
     "brochure_generale_fr.pdf": "https://brochures.discovertunisia.com/Catalogue_ontt_brochure_generale/img/catalogue-brochure_generale.pdf",
 }
-ENABLE_WEB_FALLBACK = True
-WEB_MAX_RESULTS = 5
 PLACE_FILTER = True

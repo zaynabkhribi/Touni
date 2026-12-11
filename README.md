@@ -37,7 +37,7 @@ L'interface est dans `app.py` (Streamlit). Les scripts `scripts/ingest.py`, `scr
 - LangChain `RecursiveCharacterTextSplitter`, 700 caractères avec 100 de chevauchement, appliqué page par page pour que chaque chunk ait une page exacte.
 - `intfloat/multilingual-e5-small` (384 dimensions, 512 tokens) : multilingue, et sa limite de 512 tokens évite de tronquer les chunks, contrairement à `paraphrase-multilingual-MiniLM-L12-v2` (128 tokens).
 - Chroma en mode persistant, index HNSW avec distance cosinus.
-- Groq (modèle Llama, voir `src/config.py`) pour la génération, sans GPU local.
+- Groq (modèle `openai/gpt-oss-120b`, voir `src/config.py`) pour la génération, sans GPU local.
 - Deux garde-fous contre les réponses inventées : un seuil de similarité sur le meilleur chunk, puis une consigne qui demande au LLM de répondre `INSUFFICIENT_INFO` si le contexte ne suffit pas.
 
 ## Installation
@@ -78,7 +78,7 @@ Le premier lancement télécharge le modèle d'embedding (environ 470 Mo).
 
 - Saisie d'une question, réponse et sources (fichier et page).
 - Mode diagnostic : affiche les chunks récupérés avec leur score.
-- Message d'information insuffisante quand le corpus ne permet pas de répondre.
+- Quand le corpus ne permet pas de répondre, Touni affiche un message d'information insuffisante et aucune source (aucune recherche web : il répond uniquement à partir des documents).
 - Historique de la session, avec bouton pour l'effacer.
 - Curseurs pour le Top-k et le seuil de similarité.
 

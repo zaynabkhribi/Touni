@@ -159,8 +159,6 @@ sup.cite {
 }
 a.chip:hover { background: #dbe8f8; border-color: var(--blue); }
 .chip .n { display: inline-flex; align-items: center; justify-content: center; width: 1.35rem; height: 1.35rem; border-radius: 50%; background: var(--red); color: #fff; font-size: .72rem; }
-.webnote { background: var(--blue-soft); border: 1px solid var(--blue-line); border-radius: 10px; padding: .55rem .8rem; margin-bottom: .7rem; color: var(--blue-deep); font-size: .92rem; }
-.webnote .tag { display: inline-block; margin-right: .5rem; padding: .05rem .6rem; border-radius: 999px; background: var(--sun); color: var(--ink); font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .refusal { background: var(--sun-soft); border: 1px solid #F0D58A; border-radius: 10px; padding: .6rem .8rem; color: #6B4E00; }
 
 /* Sidebar */
@@ -216,15 +214,8 @@ def sources_html(sources: list[dict], urls: dict) -> str:
         return ""
     chips = []
     for s in sources:
-        if "page" not in s and s.get("url", "").startswith(("http://", "https://")):  # a web result
-            title = s["source"] if len(s["source"]) <= 40 else s["source"][:39] + "…"
-            href = html.escape(s["url"], quote=True)
-            chips.append(
-                f"<a class='chip' href='{href}' target='_blank' rel='noopener'>"
-                f"<span class='n'>{s['ref']}</span>{html.escape(title)}</a>"
-            )
-            continue
-        label = f"{html.escape(s['source'])} · p. {s['page']}"
+        score = f" ({s['score']:.3f})" if "score" in s else ""
+        label = f"{html.escape(s['source'])} · p. {s['page']}{score}"
         badge = f"<span class='n'>{s['ref']}</span>"
         url = urls.get(s["source"])
         if url:
@@ -233,8 +224,3 @@ def sources_html(sources: list[dict], urls: dict) -> str:
         else:
             chips.append(f"<span class='chip'>{badge}{label}</span>")
     return "<div class='sources'><span class='sources-title'>Sources</span>" + "".join(chips) + "</div>"
-
-
-def web_notice_html(notice: str) -> str:
-    """Banner shown above an answer that came from a web search and not from the documents."""
-    return f"<div class='webnote'><span class='tag'>Recherche web</span>{html.escape(notice)}</div>"
